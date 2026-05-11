@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление задачами - Доска задач</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">КИНОТЕАТР</div>
+            <div class="nav-links" id="navLinks"></div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Доска управления задачами</h1>
+        <p class="description" style="color: #F5E6D3; margin-bottom: 25px;">
+            Планируйте учебные задачи, домашние задания, этапы проектов и личные дела. 
+            Перетаскивайте карточки между колонками для изменения статуса.
+        </p>
+
+        <div class="task-form-container">
+            <h3>Добавить новую задачу</h3>
+            <form id="taskForm">
+                <input type="text" id="taskTitle" placeholder="Название задачи" required>
+                <textarea id="taskDesc" placeholder="Описание задачи" rows="2"></textarea>
+                <select id="taskPriority">
+                    <option value="low">Низкий приоритет</option>
+                    <option value="medium" selected>Средний приоритет</option>
+                    <option value="high">Высокий приоритет</option>
+                </select>
+                <button type="submit" class="btn">Добавить задачу</button>
+            </form>
+        </div>
+
+        <div class="filter-panel">
+            <div class="filter-group">
+                <label>Фильтр по приоритету:</label>
+                <select id="filterPriority">
+                    <option value="all">Все</option>
+                    <option value="low">Низкий</option>
+                    <option value="medium">Средний</option>
+                    <option value="high">Высокий</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Сортировка:</label>
+                <select id="sortBy">
+                    <option value="date">По дате создания</option>
+                    <option value="priority">По приоритету</option>
+                    <option value="title">По названию</option>
+                </select>
+            </div>
+            <button id="clearFiltersBtn" class="btn-secondary">Сбросить фильтры</button>
+        </div>
+
+        <div class="stats-bar">
+            <div class="task-counter">Всего задач: <span id="totalCount">0</span></div>
+            <div id="notificationArea" class="notification-area"></div>
+        </div>
+
+        <div class="board" id="taskBoard">
+            <div class="column" data-status="queue">
+                <div class="column-header">
+                    <h3>Ожидает</h3>
+                    <span class="task-count" id="queueCount">0</span>
+                </div>
+                <div class="task-list" id="queueList"></div>
+            </div>
+
+            <div class="column" data-status="in-progress">
+                <div class="column-header">
+                    <h3>В работе</h3>
+                    <span class="task-count" id="inProgressCount">0</span>
+                </div>
+                <div class="task-list" id="inProgressList"></div>
+            </div>
+
+            <div class="column" data-status="review">
+                <div class="column-header">
+                    <h3>На проверке</h3>
+                    <span class="task-count" id="reviewCount">0</span>
+                </div>
+                <div class="task-list" id="reviewList"></div>
+            </div>
+
+            <div class="column" data-status="done">
+                <div class="column-header">
+                    <h3>Готово</h3>
+                    <span class="task-count" id="doneCount">0</span>
+                </div>
+                <div class="task-list" id="doneList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await updateNav();
+            initTaskBoard();
+        });
+    </script>
+</body>
+</html>

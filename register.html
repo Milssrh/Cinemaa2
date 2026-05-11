@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Кинотеатр</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">КИНОТЕАТР</div>
+            <div class="nav-links">
+                <a href="/login">Вход</a>
+                <a href="/movies">Фильмы</a>
+                <a href="/tasks">Задачи</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="form-container">
+        <h2>Регистрация</h2>
+        <div id="errorMsg" class="error"></div>
+        <form id="registerForm">
+            <div class="form-group">
+                <label>ФИО</label>
+                <input type="text" id="fullName" placeholder="Введите ФИО" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="example@mail.ru" required>
+            </div>
+            <div class="form-group">
+                <label>Логин</label>
+                <input type="text" id="login" placeholder="Придумайте логин" required>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="password" placeholder="Придумайте пароль" required>
+            </div>
+            <button type="submit" class="btn">Зарегистрироваться</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px;">
+            Уже есть аккаунт? <a href="/login">Войти</a>
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                full_name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                login: document.getElementById('login').value,
+                password: document.getElementById('password').value
+            };
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert('Регистрация прошла успешно! Теперь войдите в систему.');
+                    window.location.href = '/login';
+                } else {
+                    const error = await response.json();
+                    const errorDiv = document.getElementById('errorMsg');
+                    errorDiv.style.display = 'block';
+                    errorDiv.innerHTML = error.error;
+                }
+            } catch(error) {
+                alert('Ошибка регистрации');
+            }
+        });
+    </script>
+</body>
+</html>

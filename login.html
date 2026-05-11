@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Кинотеатр</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Вход в аккаунт</h2>
+        <div id="errorMsg" class="error"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Логин</label>
+                <input type="text" id="login" placeholder="Введите логин" required>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="password" placeholder="Введите пароль" required>
+            </div>
+            <button type="submit" class="btn">Войти</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px;">
+            Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+        </p>
+        <p style="text-align: center; margin-top: 10px; font-size: 13px; color: #6B4226;">
+            Тестовый вход: admin / admin123
+        </p>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

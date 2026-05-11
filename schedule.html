@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание - Кинотеатр</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">КИНОТЕАТР</div>
+            <div class="nav-links" id="navLinks"></div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1 id="movieTitle"></h1>
+        <h3>Выберите сеанс</h3>
+        <div id="scheduleList"></div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+
+        async function checkAuth() {
+            const response = await fetch('/api/check-auth');
+            const data = await response.json();
+            return data;
+        }
+
+        async function updateNav() {
+            const navLinks = document.getElementById('navLinks');
+            if (!navLinks) return;
+            
+            const auth = await checkAuth();
+            
+            if (auth.auth) {
+                navLinks.innerHTML = `
+                    <span>Здравствуйте, ${auth.user.full_name}</span>
+                    <a href="/movies">Фильмы</a>
+                    <a href="/my-bookings">Мои билеты</a>
+                    <a href="/tasks">Задачи</a>
+                    <button class="btn-logout" onclick="logout()">Выход</button>
+                `;
+            } else {
+                navLinks.innerHTML = `
+                    <a href="/login">Вход</a>
+                    <a href="/register">Регистрация</a>
+                    <a href="/movies">Фильмы</a>
+                    <a href="/tasks">Задачи</a>
+                `;
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/';
+        }
+
+        async function loadSchedule() {
+            const movieId = localStorage.getItem('selectedMovie');
+            if (!movieId) {
+                alert('Фильм не выбран');
+                window.location.href = '/movies';
+                return;
+            }
+            
+            try {
+                const movieResponse = await fetch(`${API_URL}/movies/${movieId}`);
+                const movie = await movieResponse.json();
+                document.getElementById('movieTitle').innerHTML = movie.title;
+                
+                const scheduleResponse = await fetch(`${API_URL}/movies/${movieId}/schedule`);
+                const schedules = await scheduleResponse.json();
+                
+                const container = document.getElementById('scheduleList');
+                container.innerHTML = '';
+                
+                if (schedules.length === 0) {
+                    container.innerHTML = '<p>Нет доступных сеансов</p>';
+                    return;
+                }
+                
+                schedules.forEach(schedule => {
+                    const div = document.createElement('div');
+                    div.className = 'schedule-card';
+                    div.innerHTML = `
+                        <div>${new Date(schedule.show_date).toLocaleDateString('ru-RU')}</div>
+                        <div>${schedule.show_time.substring(0, 5)}</div>
+                        <div>Зал ${schedule.hall_number}</div>
+                        <div>${schedule.price} рублей</div>
+                        <button class="btn" onclick="bookTicket(${schedule.id}, ${schedule.price})">Забронировать</button>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch(error) {
+                console.error('Ошибка загрузки расписания:', error);
+                document.getElementById('scheduleList').innerHTML = '<p>Ошибка загрузки расписания</p>';
+            }
+        }
+
+        async function bookTicket(scheduleId, price) {
+            const auth = await checkAuth();
+            if (!auth.auth) {
+                if (confirm('Для бронирования нужно войти. Перейти на страницу входа?')) {
+                    window.location.href = '/login';
+                }
+                return;
+            }
+            
+            const seats = prompt('Введите номера мест через запятую (например: 5,6,7):');
+            if (!seats) return;
+            
+            const seatCount = seats.split(',').length;
+            const totalPrice = seatCount * price;
+            
+            if (!confirm(`Забронировать ${seatCount} мест(а) на сумму ${totalPrice} рублей?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/bookings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        schedule_id: scheduleId,
+                        seat_numbers: seats,
+                        total_price: totalPrice
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('Билеты успешно забронированы!');
+                    window.location.href = '/my-bookings';
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + error.error);
+                }
+            } catch(error) {
+                alert('Ошибка при бронировании');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await updateNav();
+            loadSchedule();
+        });
+    </script>
+</body>
+</html>

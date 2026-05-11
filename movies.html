@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фильмы - Кинотеатр</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">КИНОТЕАТР</div>
+            <div class="nav-links" id="navLinks"></div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Все фильмы</h1>
+        <div class="movies-grid" id="moviesGrid"></div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+
+        async function checkAuth() {
+            const response = await fetch('/api/check-auth');
+            const data = await response.json();
+            return data;
+        }
+
+        async function updateNav() {
+            const navLinks = document.getElementById('navLinks');
+            if (!navLinks) return;
+            
+            const auth = await checkAuth();
+            
+            if (auth.auth) {
+                navLinks.innerHTML = `
+                    <span>Здравствуйте, ${auth.user.full_name}</span>
+                    <a href="/movies">Фильмы</a>
+                    <a href="/my-bookings">Мои билеты</a>
+                    <a href="/tasks">Задачи</a>
+                    <button class="btn-logout" onclick="logout()">Выход</button>
+                `;
+            } else {
+                navLinks.innerHTML = `
+                    <a href="/login">Вход</a>
+                    <a href="/register">Регистрация</a>
+                    <a href="/movies">Фильмы</a>
+                    <a href="/tasks">Задачи</a>
+                `;
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/';
+        }
+
+        async function loadMovies() {
+            const container = document.getElementById('moviesGrid');
+            if (!container) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/movies`);
+                const movies = await response.json();
+                
+                if (movies.length === 0) {
+                    container.innerHTML = '<p>Нет фильмов в базе данных</p>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                
+                movies.forEach(movie => {
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.onclick = () => {
+                        localStorage.setItem('selectedMovie', movie.id);
+                        window.location.href = '/schedule';
+                    };
+                    card.innerHTML = `
+                        <h3>${movie.title}</h3>
+                        <div class="genre">${movie.genre} | ${movie.release_year}</div>
+                        <div>Продолжительность: ${movie.duration} минут</div>
+                        <div>Рейтинг: ${movie.rating}</div>
+                        <p>${movie.description.substring(0, 100)}...</p>
+                        <button class="btn">Выбрать сеанс</button>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch(error) {
+                console.error('Ошибка загрузки фильмов:', error);
+                container.innerHTML = '<p>Ошибка загрузки фильмов</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await updateNav();
+            loadMovies();
+        });
+    </script>
+</body>
+</html>
