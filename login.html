@@ -7,6 +7,18 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header>
+        <nav>
+            <div class="logo">КИНОТЕАТР</div>
+            <div class="nav-links">
+                <a href="/register">Регистрация</a>
+                <a href="/movies">Фильмы</a>
+                <a href="/tasks">Задачи</a>
+                <a href="/bubble">Инфопузырь</a>
+            </div>
+        </nav>
+    </header>
+
     <div class="form-container">
         <h2>Вход в аккаунт</h2>
         <div id="errorMsg" class="error"></div>
@@ -25,9 +37,37 @@
             Нет аккаунта? <a href="/register">Зарегистрироваться</a>
         </p>
         <p style="text-align: center; margin-top: 10px; font-size: 13px; color: #6B4226;">
-            Тестовый вход: admin / admin123
+            Тестовый вход: admin / admin123  или  samma / 123456
         </p>
     </div>
-    <script src="app.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                login: document.getElementById('login').value,
+                password: document.getElementById('password').value
+            };
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    window.location.href = '/';
+                } else {
+                    const error = await response.json();
+                    const errorDiv = document.getElementById('errorMsg');
+                    errorDiv.style.display = 'block';
+                    errorDiv.innerHTML = error.error;
+                }
+            } catch(error) {
+                alert('Ошибка входа');
+            }
+        });
+    </script>
 </body>
 </html>

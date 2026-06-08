@@ -40,6 +40,7 @@
                     <a href="/movies">Фильмы</a>
                     <a href="/my-bookings">Мои билеты</a>
                     <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
                     <button class="btn-logout" onclick="logout()">Выход</button>
                 `;
             } else {
@@ -48,6 +49,7 @@
                     <a href="/register">Регистрация</a>
                     <a href="/movies">Фильмы</a>
                     <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
                 `;
             }
         }
@@ -65,8 +67,8 @@
                 const response = await fetch(`${API_URL}/movies`);
                 const movies = await response.json();
                 
-                if (movies.length === 0) {
-                    container.innerHTML = '<p>Нет фильмов в базе данных</p>';
+                if (!movies || movies.length === 0) {
+                    container.innerHTML = '<p>Нет фильмов в базе данных. Добавьте фильмы через SQL.</p>';
                     return;
                 }
                 
@@ -81,17 +83,17 @@
                     };
                     card.innerHTML = `
                         <h3>${movie.title}</h3>
-                        <div class="genre">${movie.genre} | ${movie.release_year}</div>
-                        <div>Продолжительность: ${movie.duration} минут</div>
-                        <div>Рейтинг: ${movie.rating}</div>
-                        <p>${movie.description.substring(0, 100)}...</p>
+                        <div class="genre">${movie.genre || 'Без жанра'} | ${movie.release_year || 'Год неизвестен'}</div>
+                        <div>Продолжительность: ${movie.duration || '?'} минут</div>
+                        <div>Рейтинг: ${movie.rating || 'Нет'}</div>
+                        <p>${movie.description ? movie.description.substring(0, 100) : 'Описание отсутствует'}...</p>
                         <button class="btn">Выбрать сеанс</button>
                     `;
                     container.appendChild(card);
                 });
             } catch(error) {
                 console.error('Ошибка загрузки фильмов:', error);
-                container.innerHTML = '<p>Ошибка загрузки фильмов</p>';
+                container.innerHTML = '<p>Ошибка загрузки фильмов. Проверьте сервер и БД.</p>';
             }
         }
 

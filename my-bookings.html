@@ -40,6 +40,7 @@
                     <a href="/movies">Фильмы</a>
                     <a href="/my-bookings">Мои билеты</a>
                     <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
                     <button class="btn-logout" onclick="logout()">Выход</button>
                 `;
             } else {
@@ -48,6 +49,7 @@
                     <a href="/register">Регистрация</a>
                     <a href="/movies">Фильмы</a>
                     <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
                 `;
             }
         }
@@ -70,9 +72,10 @@
                 }
                 
                 const bookings = await response.json();
+                console.log('Бронирования:', bookings);
                 
-                if (bookings.length === 0) {
-                    container.innerHTML = '<p>У вас пока нет бронирований</p>';
+                if (!bookings || bookings.length === 0) {
+                    container.innerHTML = '<p>У вас пока нет бронирований. Выберите фильм и забронируйте билеты.</p>';
                     return;
                 }
                 
@@ -82,12 +85,12 @@
                     const div = document.createElement('div');
                     div.className = 'booking-card';
                     div.innerHTML = `
-                        <h3>${booking.title}</h3>
+                        <h3>${booking.title || 'Фильм'}</h3>
                         <p>Дата: ${new Date(booking.show_date).toLocaleDateString('ru-RU')}</p>
-                        <p>Время: ${booking.show_time.substring(0, 5)}</p>
-                        <p>Зал: ${booking.hall_number}</p>
-                        <p>Места: ${booking.seat_numbers}</p>
-                        <p>Сумма: ${booking.total_price} рублей</p>
+                        <p>Время: ${booking.show_time ? booking.show_time.substring(0, 5) : '?'}</p>
+                        <p>Зал: ${booking.hall_number || '?'}</p>
+                        <p>Места: ${booking.seat_numbers || '?'}</p>
+                        <p>Сумма: ${booking.total_price || 0} рублей</p>
                         <p>Забронировано: ${new Date(booking.booking_date).toLocaleString('ru-RU')}</p>
                         <button class="btn btn-cancel" onclick="cancelBooking(${booking.id})">Отменить</button>
                     `;
@@ -95,7 +98,7 @@
                 });
             } catch(error) {
                 console.error('Ошибка загрузки бронирований:', error);
-                container.innerHTML = '<p>Ошибка загрузки бронирований</p>';
+                container.innerHTML = '<p>Ошибка загрузки бронирований. Проверьте подключение к серверу.</p>';
             }
         }
 
@@ -111,10 +114,11 @@
                     alert('Бронирование отменено');
                     loadMyBookings();
                 } else {
-                    alert('Ошибка при отмене');
+                    const error = await response.json();
+                    alert('Ошибка: ' + (error.error || 'Неизвестная ошибка'));
                 }
             } catch(error) {
-                alert('Ошибка при отмене');
+                alert('Ошибка при отмене: ' + error.message);
             }
         }
 

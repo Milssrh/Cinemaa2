@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Инфопузырь | Лента рекомендаций</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .bubble-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .bubble-header {
+            background: #F5E6D3;
+            border-bottom: 3px solid #D4A056;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .bubble-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #3E2723;
+        }
+
+        .bubble-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .bubble-btn {
+            background: #8B5A2B;
+            color: #F5E6D3;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .bubble-btn:hover {
+            background: #5C3A1E;
+            transform: scale(0.97);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            background: #F5E6D3;
+            padding: 8px;
+            border-radius: 40px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            background: #E8D5B7;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #5C3A1E;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            background: #D4A056;
+            color: white;
+        }
+
+        .users-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+        }
+
+        .user-card {
+            flex: 1;
+            min-width: 380px;
+            background: #F5E6D3;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #D4A056;
+        }
+
+        .user-head {
+            background: #3E2723;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-circle {
+            width: 50px;
+            height: 50px;
+            background: #D4A056;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #3E2723;
+        }
+
+        .user-name-text {
+            color: #F5E6D3;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .bubble-meter {
+            text-align: right;
+        }
+
+        .bubble-percent {
+            color: #D4A056;
+            font-size: 12px;
+        }
+
+        .meter-bar {
+            width: 120px;
+            height: 6px;
+            background: #5C3A1E;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            background: #D4A056;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .interests-area {
+            padding: 15px;
+            background: #FFF9F0;
+            border-bottom: 1px solid #D4A056;
+        }
+
+        .interests-label {
+            font-size: 12px;
+            color: #8B5A2B;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .interests-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background: #E8D5B7;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            color: #5C3A1E;
+            transition: 0.1s;
+        }
+
+        .tag.active {
+            background: #D4A056;
+            color: white;
+        }
+
+        .feed {
+            max-height: 550px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .post {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            border: 1px solid #E8D5B7;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #FFF9F0;
+        }
+
+        .post-avatar-small {
+            width: 40px;
+            height: 40px;
+            background: #D4A056;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #3E2723;
+        }
+
+        .post-author-name {
+            font-weight: bold;
+            color: #3E2723;
+            font-size: 14px;
+        }
+
+        .post-cat {
+            font-size: 11px;
+            color: #8B5A2B;
+        }
+
+        .post-image {
+            width: 100%;
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+            background-color: #E8D5B7;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            padding: 10px 12px;
+            border-top: 1px solid #E8D5B7;
+        }
+
+        .post-action {
+            background: none;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #5C3A1E;
+            transition: 0.1s;
+        }
+
+        .post-action.liked {
+            background: #D4A056;
+            color: white;
+        }
+
+        .post-action:hover {
+            background: #E8D5B7;
+        }
+
+        .post-content {
+            padding: 12px;
+        }
+
+        .post-title {
+            font-weight: bold;
+            color: #3E2723;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .post-desc {
+            font-size: 13px;
+            color: #6B4226;
+            line-height: 1.4;
+        }
+
+        .post-stats-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 11px;
+            color: #8B5A2B;
+            border-top: 1px solid #E8D5B7;
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #3E2723;
+            color: #D4A056;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E8D5B7;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4A056;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav>
+        <div class="logo">КИНОТЕАТР</div>
+        <div class="nav-links" id="navLinks"></div>
+    </nav>
+</header>
+
+<div class="bubble-container">
+    <div class="bubble-header">
+        <div class="bubble-title">Информационный пузырь</div>
+        <div class="bubble-controls">
+            <button class="bubble-btn" id="breakBubbleBtn">Лопнуть пузырь</button>
+            <button class="bubble-btn" id="randomEventBtn">Случайное событие</button>
+            <button class="bubble-btn" id="resetAllBtn">Сбросить всё</button>
+        </div>
+    </div>
+
+    <div class="mode-selector">
+        <button class="mode-btn active" data-mode="single">Один пользователь</button>
+        <button class="mode-btn" data-mode="compare">Сравнить двух</button>
+    </div>
+
+    <div class="users-panel" id="usersPanel"></div>
+</div>
+
+<script>
+    const IMAGES = [
+        // Кино и звезды
+        'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d?w=500&h=350&fit=crop',
+        // Спорт
+        'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=500&h=350&fit=crop',
+        // Музыка и концерты
+        'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=500&h=350&fit=crop',
+        // Игры
+        'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1512149177596-f817c7ef5d4c?w=500&h=350&fit=crop',
+        // Еда
+        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&h=350&fit=crop',
+        // Путешествия
+        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1530789253388-582c481c54b0?w=500&h=350&fit=crop',
+        // Мода
+        'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1445205170230-053b83016050?w=500&h=350&fit=crop',
+        // Технологии
+        'https://images.unsplash.com/photo-1518770660439-4636190af475?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?w=500&h=350&fit=crop',
+        // Искусство
+        'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=500&h=350&fit=crop',
+        // Природа
+        'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&h=350&fit=crop',
+        // Города
+        'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1448020385938-e6bcf2ef891c?w=500&h=350&fit=crop',
+        // Люди и звезды
+        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&h=350&fit=crop',
+        'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=500&h=350&fit=crop'
+    ];
+
+    const CATEGORIES = ['Сплетни', 'Кино', 'Музыка', 'Игры', 'Путешествия', 'Еда', 'Спорт', 'Наука', 'Мода', 'Бизнес', 'Экология', 'Технологии'];
+    
+    let allPosts = [];
+    let postId = 0;
+    
+    // Интересные посты со сплетнями и скандалами (более 120 штук)
+    const spicyPosts = [
+        { cat: 'Сплетни', title: 'Скандал на вечеринке: звезда поссорилась с фанатами', content: 'Очевидцы рассказывают, что известная певица устроила скандал после того, как поклонники подошли к ней за фото. Инцидент попал на видео.' },
+        { cat: 'Сплетни', title: 'Кто с кем встречается? Новые пары шоу-бизнеса', content: 'Инсайдеры слили фото, на которых две главные звезды российского шоу-бизнеса держатся за руки. Подписчики в шоке!' },
+        { cat: 'Сплетни', title: 'Провал на красной дорожке: худший наряд года', content: 'Критики разнесли образ известной актрисы, назвав его самым неудачным за последние 5 лет. Она ответила жёстко в соцсетях.' },
+        { cat: 'Сплетни', title: 'Инстаграм-война: звезды обменялись колкостями', content: 'Две популярные блогерши устроили перепалку в сторис, набирая миллионы просмотров. Кто победил в этой битве?' },
+        { cat: 'Сплетни', title: 'Секретная свадьба: кто тайно поженился?', content: 'Пара, которая скрывала отношения несколько лет, наконец узаконила их. Подробности эксклюзивно!' },
+        { cat: 'Сплетни', title: 'Уход из шоу-бизнеса: звезда объявила о завершении карьеры', content: 'Неожиданное заявление потрясло фанатов — артистка уходит на пике популярности. Что стало причиной?' },
+        { cat: 'Сплетни', title: 'Долги и кредиты: у какой звезды финансовый кризис?', content: 'Издание опубликовало список знаменитостей, которые задолжали миллионы. Фанаты не верят.' },
+        { cat: 'Сплетни', title: 'Пластическая хирургия: кто изменился до неузнаваемости', content: 'Новые фото звезды вызвали бурное обсуждение — фанаты подозревают вмешательство хирургов.' },
+        { cat: 'Сплетни', title: 'С кем дружит, а с кем нет: тайные конфликты знаменитостей', content: 'Разбираем скрытые противостояния звёзд, о которых молчат жёлтые издания.' },
+        { cat: 'Сплетни', title: 'Скандальное интервью: звезда рассказала всё о коллегах', content: 'Откровения, после которых многие отвернулись от артистки. Кого она задела?' },
+        { cat: 'Кино', title: 'Дюна 2: что говорят критики?', content: 'Первые рецензии после премьеры — восторг или разочарование? Спойлеры внутри.' },
+        { cat: 'Кино', title: 'Скандал на съемках: режиссер поссорился с актером', content: 'Съемки блокбастера оказались под угрозой срыва из-за конфликта на площадке.' },
+        { cat: 'Кино', title: 'Какой фильм стал самым кассовым за год?', content: 'Неожиданный лидер побил рекорды Marvel и собрал больше миллиарда долларов.' },
+        { cat: 'Кино', title: 'Новый трейлер вызвал восторг у фанатов', content: 'Миллионы просмотров за первые сутки — зрители ждут премьеру с нетерпением.' },
+        { cat: 'Музыка', title: 'Вышел новый альбом: фанаты в восторге', content: 'Долгожданный релиз уже возглавил чарты, а треки разлетаются на цитаты.' },
+        { cat: 'Музыка', title: 'Концерт года: что происходило за кулисами', content: 'Эксклюзивные фото и истории от организаторов самого громкого шоу.' },
+        { cat: 'Музыка', title: 'Плагиат в новой песне: скандал разгорается', content: 'Авторы требуют компенсацию и признания, что мелодия украдена.' },
+        { cat: 'Игры', title: 'GTA 6: слитый геймплей подтвердился', content: 'Инсайдеры опубликовали видео, которое Rockstar пытается удалить со всех площадок.' },
+        { cat: 'Игры', title: 'Разработчиков уволили после провала игры', content: 'Студия закрыла отдел после критики и низких продаж. Что пошло не так?' },
+        { cat: 'Игры', title: 'Новая консоль бьёт рекорды продаж', content: 'Игроки выстраиваются в очереди, а перекупщики поднимают цены вдвое.' },
+        { cat: 'Путешествия', title: 'Топ-5 мест, которые сейчас в тренде', content: 'Блогеры массово летят именно сюда — разбираем феномен.' },
+        { cat: 'Путешествия', title: 'Авиакомпания устроила скандал с пассажирами', content: 'Люди возмущены условиями перелёта и требуют компенсации.' },
+        { cat: 'Еда', title: 'Ресторан, где обедают все звезды', content: 'Секретное место, которое скрывают от посторонних — мы узнали адрес.' },
+        { cat: 'Спорт', title: 'Скандал в футболе: судья ошибся в важном матче', content: 'Болельщики требуют пересмотра решения, повлиявшего на исход чемпионата.' },
+        { cat: 'Спорт', title: 'Знаменитый спортсмен завершил карьеру', content: 'Тысячи фанатов благодарят его за годы выступлений и яркие победы.' },
+        { cat: 'Технологии', title: 'Новый iPhone: первые впечатления', content: 'Обзорщики рассказали, стоит ли обновляться. Мнения разделились.' },
+        { cat: 'Технологии', title: 'Сбой в соцсетях: миллионы остались без связи', content: 'Пользователи по всему миру не могли зайти в аккаунты несколько часов.' },
+        { cat: 'Бизнес', title: 'Миллиардер продал компанию за рекордную сумму', content: 'Сделка года изменила расклад на рынке. Кто новый владелец?' },
+        { cat: 'Мода', title: 'Что сейчас носят звезды? Разбор образов', content: 'Стилисты рассказали о главных трендах сезона и главных модных ошибках.' },
+        { cat: 'Экология', title: 'Известный активист устроил протест у здания мэрии', content: 'Тысячи людей поддержали экологическую акцию. Полиция задержала организаторов.' },
+        { cat: 'Наука', title: 'Учёные сделали сенсационное открытие', content: 'Результаты исследования могут перевернуть представление о мире.' }
+    ];
+
+    // Генерация 130+ постов
+    for (let i = 0; i < 130; i++) {
+        const sourcePost = spicyPosts[i % spicyPosts.length];
+        // Уникальная картинка для каждого поста (циклически, но 80+ уникальных)
+        const imageIndex = i % IMAGES.length;
+        allPosts.push({
+            id: postId++,
+            title: sourcePost.title,
+            content: sourcePost.content + ` Обсуждение набрало ${Math.floor(Math.random() * 50000) + 5000} комментариев. Что думаете?`,
+            category: sourcePost.cat,
+            image: IMAGES[imageIndex],
+            likes: Math.floor(Math.random() * 120000) + 10000,
+            author: ['КиноКритик', 'Сплетница', 'Инсайдер', 'НовостиШоуБиз', 'ЗвездныйОбозреватель', 'Поп-культура', 'СветскаяХроника'][Math.floor(Math.random() * 7)]
+        });
+    }
+    
+    console.log('Сгенерировано постов:', allPosts.length);
+    console.log('Уникальных фото:', IMAGES.length);
+
+    let users = {
+        user1: { interests: [], likedPosts: new Map(), radicalActions: 0, bubbleLevel: 0, feedCache: [] },
+        user2: { interests: [], likedPosts: new Map(), radicalActions: 0, bubbleLevel: 0, feedCache: [] }
+    };
+    
+    let currentMode = 'single';
+
+    function generateFeed(userId, limit = 12) {
+        const user = users[userId];
+        let filtered = [...allPosts];
+        
+        if (user.bubbleLevel > 30 && user.interests.length > 0) {
+            filtered = filtered.filter(p => user.interests.includes(p.category));
+        }
+        if (user.bubbleLevel > 70 && user.interests.length > 0) {
+            const topInterest = user.interests[0];
+            filtered = filtered.filter(p => p.category === topInterest);
+        }
+        
+        for (let i = filtered.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+        }
+        
+        user.feedCache = filtered.slice(0, limit);
+        return user.feedCache;
+    }
+    
+    function updateBubble(userId) {
+        const user = users[userId];
+        let level = user.likedPosts.size * 4 + user.radicalActions * 12;
+        level = Math.min(98, Math.max(0, level));
+        user.bubbleLevel = level;
+        return level;
+    }
+    
+    function render() {
+        const panel = document.getElementById('usersPanel');
+        panel.innerHTML = '';
+        
+        renderUser('user1', panel);
+        if (currentMode === 'compare') {
+            renderUser('user2', panel);
+        }
+        
+        attachEvents();
+    }
+    
+    function renderUser(userId, container) {
+        const user = users[userId];
+        const name = userId === 'user1' ? 'Алексей' : 'Мария';
+        const avatar = userId === 'user1' ? 'А' : 'М';
+        
+        const card = document.createElement('div');
+        card.className = 'user-card';
+        
+        let interestsHtml = '';
+        for (let cat of CATEGORIES) {
+            const active = user.interests.includes(cat) ? 'active' : '';
+            interestsHtml += `<span class="tag ${active}" data-user="${userId}" data-cat="${cat}">${cat}</span>`;
+        }
+        
+        let feed = user.feedCache;
+        if (!feed || feed.length === 0) feed = generateFeed(userId, 12);
+        
+        let feedHtml = '';
+        for (let post of feed) {
+            const isLiked = user.likedPosts.has(post.id);
+            const likesCount = post.likes + (user.likedPosts.get(post.id) || 0);
+            feedHtml += `
+                <div class="post" data-post-id="${post.id}">
+                    <div class="post-header">
+                        <div class="post-avatar-small">${post.category[0]}</div>
+                        <div>
+                            <div class="post-author-name">${escapeHtml(post.author)}</div>
+                            <div class="post-cat">${post.category}</div>
+                        </div>
+                    </div>
+                    <div class="post-image" style="background-image: url('${post.image}'); background-size: cover; background-position: center;"></div>
+                    <div class="post-content">
+                        <div class="post-title">${escapeHtml(post.title)}</div>
+                        <div class="post-desc">${escapeHtml(post.content)}</div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="post-action ${isLiked ? 'liked' : ''}" data-action="like" data-user="${userId}" data-post="${post.id}">❤️ ${likesCount.toLocaleString()}</button>
+                        <button class="post-action" data-action="radical" data-user="${userId}" data-post="${post.id}">⚡ Радикально согласен</button>
+                    </div>
+                    <div class="post-stats-footer">
+                        <span>💬 ${Math.floor(Math.random() * 5000) + 100} комментариев</span>
+                        <span>🔄 ${Math.floor(Math.random() * 3000) + 50} репостов</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        card.innerHTML = `
+            <div class="user-head">
+                <div class="user-avatar">
+                    <div class="avatar-circle">${avatar}</div>
+                    <div class="user-name-text">${name}</div>
+                </div>
+                <div class="bubble-meter">
+                    <div class="bubble-percent">Пузырь: ${user.bubbleLevel}%</div>
+                    <div class="meter-bar"><div class="meter-fill" style="width: ${user.bubbleLevel}%;"></div></div>
+                </div>
+            </div>
+            <div class="interests-area">
+                <div class="interests-label">Мои интересы (кликни, чтобы изменить ленту)</div>
+                <div class="interests-tags">${interestsHtml}</div>
+            </div>
+            <div class="feed">${feedHtml}</div>
+            <div class="post-stats-footer" style="margin-top: 0; border-radius: 0 0 15px 15px;">
+                <span>Лайков: ${user.likedPosts.size}</span>
+                <span>Радикальных действий: ${user.radicalActions}</span>
+                <span>Уровень пузыря: ${user.bubbleLevel}%</span>
+            </div>
+        `;
+        
+        container.appendChild(card);
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function attachEvents() {
+        document.querySelectorAll('.tag').forEach(el => {
+            el.removeEventListener('click', tagHandler);
+            el.addEventListener('click', tagHandler);
+        });
+        document.querySelectorAll('.post-action').forEach(el => {
+            el.removeEventListener('click', actionHandler);
+            el.addEventListener('click', actionHandler);
+        });
+    }
+    
+    function tagHandler(e) {
+        const target = e.currentTarget;
+        const userId = target.dataset.user;
+        const category = target.dataset.cat;
+        const user = users[userId];
+        
+        const idx = user.interests.indexOf(category);
+        if (idx === -1) {
+            user.interests.push(category);
+            target.classList.add('active');
+            showToast(`Добавлен интерес: ${category}`);
+        } else {
+            user.interests.splice(idx, 1);
+            target.classList.remove('active');
+            showToast(`Убран интерес: ${category}`);
+        }
+        
+        generateFeed(userId, 12);
+        updateBubble(userId);
+        render();
+    }
+    
+    function actionHandler(e) {
+        e.stopPropagation();
+        const btn = e.currentTarget;
+        const action = btn.dataset.action;
+        const userId = btn.dataset.user;
+        const postId = parseInt(btn.dataset.post);
+        const user = users[userId];
+        const post = allPosts.find(p => p.id === postId);
+        
+        if (!post) return;
+        
+        if (action === 'like') {
+            if (user.likedPosts.has(postId)) {
+                user.likedPosts.delete(postId);
+                showToast(`Лайк убран`);
+                const newCount = post.likes;
+                btn.innerHTML = `❤️ ${newCount.toLocaleString()}`;
+                btn.classList.remove('liked');
+            } else {
+                user.likedPosts.set(postId, 1);
+                if (!user.interests.includes(post.category)) {
+                    user.interests.push(post.category);
+                    showToast(`Интерес "${post.category}" добавлен автоматически`);
+                }
+                showToast(`Лайк +1, пузырь усиливается`);
+                const newCount = post.likes + 1;
+                btn.innerHTML = `❤️ ${newCount.toLocaleString()}`;
+                btn.classList.add('liked');
+            }
+        } else if (action === 'radical') {
+            user.radicalActions++;
+            for (let i = 0; i < 3; i++) {
+                if (!user.interests.includes(post.category)) user.interests.push(post.category);
+            }
+            showToast(`РАДИКАЛЬНОЕ СОГЛАСИЕ! Пузырь резко вырос!`, true);
+        }
+        
+        updateBubble(userId);
+        generateFeed(userId, 12);
+        render();
+    }
+    
+    function breakBubble() {
+        for (let uid of ['user1', 'user2']) {
+            users[uid].interests = [];
+            users[uid].likedPosts.clear();
+            users[uid].radicalActions = 0;
+            users[uid].bubbleLevel = 0;
+            generateFeed(uid, 12);
+        }
+        render();
+        showToast(`Пузырь лопнул! Лента стала разнообразной`);
+    }
+    
+    function randomEvent() {
+        const events = [
+            { text: 'Алгоритм обновлён! Рекомендации усилились', effect: 12 },
+            { text: 'Вирусный мем расширил кругозор всех пользователей', effect: -15 },
+            { text: 'Скандальная новость прорвала информационные пузыри', effect: -10 },
+            { text: 'Нейросеть усилила персонализацию', effect: 14 },
+            { text: 'Тренд дня захватил ленту каждого', effect: 8 }
+        ];
+        const ev = events[Math.floor(Math.random() * events.length)];
+        for (let uid of ['user1', 'user2']) {
+            let newLevel = users[uid].bubbleLevel + ev.effect;
+            newLevel = Math.min(98, Math.max(0, newLevel));
+            users[uid].bubbleLevel = newLevel;
+            generateFeed(uid, 12);
+        }
+        render();
+        showToast(`Случайное событие: ${ev.text}`);
+    }
+    
+    function resetAll() {
+        users = {
+            user1: { interests: ['Сплетни', 'Кино'], likedPosts: new Map(), radicalActions: 0, bubbleLevel: 0, feedCache: [] },
+            user2: { interests: ['Игры', 'Музыка'], likedPosts: new Map(), radicalActions: 0, bubbleLevel: 0, feedCache: [] }
+        };
+        for (let uid of ['user1', 'user2']) {
+            generateFeed(uid, 12);
+            updateBubble(uid);
+        }
+        render();
+        showToast(`Полный сброс. Начальные интересы восстановлены`);
+    }
+    
+    function showToast(msg, isError = false) {
+        let toast = document.querySelector('.toast-message');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.className = 'toast-message';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.style.background = isError ? '#8B4513' : '#3E2723';
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+    }
+    
+    async function updateNav() {
+        const navLinks = document.getElementById('navLinks');
+        if (!navLinks) return;
+        try {
+            const response = await fetch('/api/check-auth');
+            const auth = await response.json();
+            if (auth.auth) {
+                navLinks.innerHTML = `
+                    <span>Здравствуйте, ${auth.user.full_name}</span>
+                    <a href="/movies">Фильмы</a>
+                    <a href="/my-bookings">Мои билеты</a>
+                    <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
+                    <button class="btn-logout" onclick="logout()">Выход</button>
+                `;
+            } else {
+                navLinks.innerHTML = `
+                    <a href="/login">Вход</a>
+                    <a href="/register">Регистрация</a>
+                    <a href="/movies">Фильмы</a>
+                    <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
+                `;
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    
+    async function logout() {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/';
+    }
+    
+    async function init() {
+        await updateNav();
+        
+        users.user1.interests = ['Сплетни', 'Кино'];
+        users.user2.interests = ['Игры', 'Музыка'];
+        
+        for (let uid of ['user1', 'user2']) {
+            generateFeed(uid, 12);
+            updateBubble(uid);
+        }
+        
+        document.getElementById('breakBubbleBtn').addEventListener('click', breakBubble);
+        document.getElementById('randomEventBtn').addEventListener('click', randomEvent);
+        document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+        
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.mode;
+                currentMode = mode;
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                render();
+            });
+        });
+        
+        render();
+    }
+    
+    init();
+</script>
+</body>
+</html>

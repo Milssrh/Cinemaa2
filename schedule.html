@@ -41,6 +41,7 @@
                     <a href="/movies">Фильмы</a>
                     <a href="/my-bookings">Мои билеты</a>
                     <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
                     <button class="btn-logout" onclick="logout()">Выход</button>
                 `;
             } else {
@@ -49,6 +50,7 @@
                     <a href="/register">Регистрация</a>
                     <a href="/movies">Фильмы</a>
                     <a href="/tasks">Задачи</a>
+                    <a href="/bubble">Инфопузырь</a>
                 `;
             }
         }
@@ -67,36 +69,45 @@
             }
             
             try {
+                console.log('Загружаю фильм ID:', movieId);
                 const movieResponse = await fetch(`${API_URL}/movies/${movieId}`);
                 const movie = await movieResponse.json();
                 document.getElementById('movieTitle').innerHTML = movie.title;
                 
+                console.log('Загружаю расписание...');
                 const scheduleResponse = await fetch(`${API_URL}/movies/${movieId}/schedule`);
                 const schedules = await scheduleResponse.json();
+                console.log('Получено сеансов:', schedules.length);
                 
                 const container = document.getElementById('scheduleList');
                 container.innerHTML = '';
                 
-                if (schedules.length === 0) {
-                    container.innerHTML = '<p>Нет доступных сеансов</p>';
+                if (!schedules || schedules.length === 0) {
+                    container.innerHTML = '<p>Нет доступных сеансов на ближайшие дни</p>';
                     return;
                 }
                 
                 schedules.forEach(schedule => {
                     const div = document.createElement('div');
                     div.className = 'schedule-card';
+                    const showDate = new Date(schedule.show_date);
+                    const formattedDate = showDate.toLocaleDateString('ru-RU', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
                     div.innerHTML = `
-                        <div>${new Date(schedule.show_date).toLocaleDateString('ru-RU')}</div>
-                        <div>${schedule.show_time.substring(0, 5)}</div>
+                        <div>${formattedDate}</div>
+                        <div>${schedule.show_time ? schedule.show_time.substring(0, 5) : '--:--'}</div>
                         <div>Зал ${schedule.hall_number}</div>
-                        <div>${schedule.price} рублей</div>
+                        <div>${schedule.price} руб.</div>
                         <button class="btn" onclick="bookTicket(${schedule.id}, ${schedule.price})">Забронировать</button>
                     `;
                     container.appendChild(div);
                 });
             } catch(error) {
                 console.error('Ошибка загрузки расписания:', error);
-                document.getElementById('scheduleList').innerHTML = '<p>Ошибка загрузки расписания</p>';
+                document.getElementById('scheduleList').innerHTML = '<p>Ошибка загрузки расписания. Проверьте подключение к БД.</p>';
             }
         }
 
@@ -109,7 +120,7 @@
                 return;
             }
             
-            const seats = prompt('Введите номера мест через запятую (например: 5,6,7):');
+            const seats = prompt('Введите номера мест через запятую (пример: 5,6,7):');
             if (!seats) return;
             
             const seatCount = seats.split(',').length;
@@ -135,10 +146,11 @@
                     window.location.href = '/my-bookings';
                 } else {
                     const error = await response.json();
-                    alert('Ошибка: ' + error.error);
+                    alert('Ошибка: ' + (error.error || 'Неизвестная ошибка'));
                 }
             } catch(error) {
-                alert('Ошибка при бронировании');
+                console.error('Ошибка бронирования:', error);
+                alert('Ошибка при бронировании: ' + error.message);
             }
         }
 

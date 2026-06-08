@@ -3,7 +3,7 @@ const router = express.Router();
 const pool = require('../db');
 
 function checkAuth(req, res, next) {
-    if (req.session.user) {
+    if (req.session && req.session.user) {
         next();
     } else {
         res.status(401).json({ error: 'Пожалуйста, войдите в систему' });
@@ -40,6 +40,7 @@ router.get('/my', checkAuth, async (req, res) => {
              ORDER BY b.booking_date DESC`,
             [user_id]
         );
+        console.log(`Бронирований для user ${user_id}: ${result.rows.length}`);
         res.json(result.rows);
     } catch(err) {
         console.error(err);

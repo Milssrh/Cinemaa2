@@ -18,6 +18,7 @@ async function updateNav() {
             <a href="/movies">Фильмы</a>
             <a href="/my-bookings">Мои билеты</a>
             <a href="/tasks">Задачи</a>
+            <a href="/bubble">Инфопузырь</a>
             <button class="btn-logout" onclick="logout()">Выход</button>
         `;
     } else {
@@ -26,6 +27,7 @@ async function updateNav() {
             <a href="/register">Регистрация</a>
             <a href="/movies">Фильмы</a>
             <a href="/tasks">Задачи</a>
+            <a href="/bubble">Инфопузырь</a>
         `;
     }
 }
@@ -67,7 +69,7 @@ async function loadMovies() {
                 <div class="genre">${movie.genre} | ${movie.release_year}</div>
                 <div>Продолжительность: ${movie.duration} минут</div>
                 <div>Рейтинг: ${movie.rating}</div>
-                <p>${movie.description.substring(0, 100)}...</p>
+                <p>${movie.description ? movie.description.substring(0, 100) : 'Описание отсутствует'}...</p>
                 <button class="btn">Выбрать сеанс</button>
             `;
             container.appendChild(card);
@@ -294,8 +296,6 @@ if (document.getElementById('loginForm')) {
 document.addEventListener('DOMContentLoaded', async () => {
     await updateNav();
 });
-
-// ========== СИСТЕМА УПРАВЛЕНИЯ ЗАДАЧАМИ ==========
 
 let tasks = [];
 let draggedTask = null;
